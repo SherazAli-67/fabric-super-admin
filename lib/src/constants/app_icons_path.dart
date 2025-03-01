@@ -1,0 +1,13 @@
+const loginImg= 'assets/images/login_page_img.png';
+const imageURL ='https://images.unsplash.com/photo-1714138107718-baa87d3ea624?q=80&w=2133&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D';
+const successAnim = 'assets/anim/success_anim.json';
+const icUser = 'assets/images/user.svg';
+const userRequests = 'assets/images/user_requests.svg';
+const icUploadImage = 'https://cdn-icons-png.flaticon.com/128/9261/9261187.png';
+const icDelete = 'assets/images/ic_delete.svg';
+const icDisable = 'assets/images/disable_img.svg';
+const icEdit = 'assets/images/ic_edit.svg';
+const icCategory = 'assets/images/category.svg';
+const icSubCategory = 'assets/images/sub_category.svg';
+const icUploadProfile ='assets/images/ic_upload_profile.png';
+const icGallery ='assets/images/ic_gallery.svg';

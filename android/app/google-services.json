@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "706318129251",
+    "project_id": "fabric-studio-project",
+    "storage_bucket": "fabric-studio-project.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:706318129251:android:3f6beb53a12e4891164056",
+        "android_client_info": {
+          "package_name": "com.fabric.fabric_admin"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCZ0s5-loDLtSlSBz9qXFFmJOLoFLWeWCI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
