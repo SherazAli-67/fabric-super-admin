@@ -4,31 +4,31 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-
-import '../../bloc/categories_bloc/categories_cubit.dart';
-import '../../constants/app_icons_path.dart';
-import '../../constants/strings.dart';
-import '../../constants/styles_colors.dart';
-import '../../model/category_pictures.dart';
-import '../../model/redwood_category.dart';
-import '../../utils/utility.dart';
-import '../widgets/cached_image.dart';
-import '../widgets/loading_widget.dart';
-import 'create_new_category.dart';
+import '../../../bloc/categories_bloc/categories_cubit.dart';
+import '../../../constants/app_icons_path.dart';
+import '../../../constants/strings.dart';
+import '../../../constants/styles_colors.dart';
+import '../../../model/category_pictures.dart';
+import '../../../model/redwood_category.dart';
+import '../../../utils/utility.dart';
+import '../../widgets/cached_image.dart';
+import '../../widgets/loading_widget.dart';
+import '../create_new_category.dart';
 import 'edit_category_picture_page.dart';
-import 'sub_categories/create_sub_category.dart';
-import 'sub_categories/sub_categories_page.dart';
+import '../sub_categories/create_sub_category.dart';
+import '../sub_categories/sub_categories_page.dart';
 
-class EditCategory extends StatefulWidget{
+class EditChildCategory extends StatefulWidget{
   final CategoryModel category;
-  final String categoryDocID;
-  const EditCategory({super.key, required this.category, required this.categoryDocID});
+  final String parentCategoryDocID;
+  final String parentCategoryTitle;
+  const EditChildCategory({super.key, required this.parentCategoryTitle, required this.category, required this.parentCategoryDocID});
 
   @override
-  State<EditCategory> createState() => _EditCategoryState();
+  State<EditChildCategory> createState() => _EditChildCategoryState();
 }
 
-class _EditCategoryState extends State<EditCategory> {
+class _EditChildCategoryState extends State<EditChildCategory> {
   late String selectedImage;
   late String categoryTitle;
   late String categoryCode;
@@ -59,19 +59,24 @@ class _EditCategoryState extends State<EditCategory> {
           return [
             PopupMenuItem(child: _buildFloatingActionBtnMenuItem(icSubCategory, "View all Sub-Categories", (){
               Navigator.of(context).pop();
-              Navigator.of(context).push(MaterialPageRoute(builder: (ctx)=> SubCategoriesPage(parentCategory: widget.category, parentCategoryDocID: widget.categoryDocID,)));
-            })),
+                Navigator.of(context).push(MaterialPageRoute(
+                    builder: (ctx) => SubCategoriesPage(
+                      parentCatDocID: widget.parentCategoryDocID,
+                          childCatDocID: widget.category.categoryID,
+                          childCatTitle: widget.category.categoryID,
+                        )));
+              })),
             PopupMenuItem(child: _buildFloatingActionBtnMenuItem(icSubCategory, "Create new Sub-Category", (){
               Navigator.of(context).pop();
                 Navigator.of(context).push(MaterialPageRoute(
                     builder: (ctx) => CreateSubCategory(
-                          category: widget.category,
-                          parentCatDocID: widget.categoryDocID,
+                          parentCategoryDocID: widget.parentCategoryDocID,
+                      childCategoryDocID: widget.category.categoryID,
                         )));
               })),
             PopupMenuItem(child:  _buildFloatingActionBtnMenuItem(icGallery, "Upload Pictures", (){
               Navigator.of(context).pop();
-              BlocProvider.of<CategoriesCubit>(context).uploadingCategoryPictures(categoryDocID: widget.categoryDocID, categoryTitle: widget.category.title);
+              BlocProvider.of<CategoriesCubit>(context).uploadingCategoryPictures(categoryDocID: widget.category.categoryID, categoryTitle: widget.category.title);
             })),
           ];
           },
@@ -96,7 +101,12 @@ class _EditCategoryState extends State<EditCategory> {
                           BlocConsumer<CategoriesCubit, CategoriesState>(
                             builder: (BuildContext context, CategoriesState state) {
                               return GestureDetector(
-                                  onTap: ()=> BlocProvider.of<CategoriesCubit>(context).deleteCategory(categoryTitle: widget.category.title, categoryID: widget.categoryDocID),
+                                  onTap: () =>
+                                      BlocProvider.of<CategoriesCubit>(context)
+                                          .deleteChildCategory(
+                                        parentCatID: widget.parentCategoryDocID,
+                                              categoryTitle: widget.category.title,
+                                              categoryID: widget.category.categoryID),
                                   child: SvgPicture.asset(icDelete, colorFilter: const ColorFilter.mode(Colors.red, BlendMode.srcIn),));
                             },
                             listener: (BuildContext context, CategoriesState state) {
@@ -114,8 +124,15 @@ class _EditCategoryState extends State<EditCategory> {
                                     categoryCode: categoryCode,
                                     title: categoryTitle,
                                     createdAt: widget.category.createdAt,
+                                  categoryID: widget.category.categoryID
                                 );
-                                var result = await Navigator.of(context).push(MaterialPageRoute(builder: (ctx)=> CreateNewCategoryPage(comingForUpdate: true, category: category, categoryDocID: widget.categoryDocID,)));
+                                var result = await Navigator.of(context)
+                                    .push(MaterialPageRoute(
+                                        builder: (ctx) => CreateNewCategoryPage(
+                                              comingForUpdate: true,
+                                              parentCategoryDocID: widget.parentCategoryDocID,
+                                              childCategory: category,
+                                            )));
                                 if(result != null){
                                   selectedImage = result['result']['imageUrl'];
                                   categoryTitle = result['result']['title'];
@@ -186,7 +203,9 @@ class _EditCategoryState extends State<EditCategory> {
               StreamBuilder(
                   stream: FirebaseFirestore.instance
                       .collection(categoriesCollection)
-                      .doc(widget.categoryDocID)
+                      .doc(widget.parentCategoryDocID)
+                      .collection(categoriesCollection)
+                      .doc(widget.category.categoryID)
                       .collection(categoryPicturesCollection)
                       .snapshots(),
                   builder: (ctx, snapshot) {
@@ -246,7 +265,12 @@ class _EditCategoryState extends State<EditCategory> {
                                       child: Row(
                                         children: [
                                           GestureDetector(
-                                            onTap: ()=>  BlocProvider.of<CategoriesCubit>(context).deleteCategoryPicture(categoryID: widget.categoryDocID, docID: docID),
+                                            onTap: () => BlocProvider.of<
+                                                    CategoriesCubit>(context)
+                                                .deleteCategoryPicture(
+                                                    categoryID:
+                                                        widget.category.categoryID,
+                                                    docID: docID),
                                             child: SvgPicture.asset(
                                               icDelete,
                                                 colorFilter: const ColorFilter.mode(Colors.red, BlendMode.srcIn)
@@ -255,7 +279,15 @@ class _EditCategoryState extends State<EditCategory> {
                                           const VerticalDivider(),
                                           GestureDetector(
                                             onTap: (){
-                                              Navigator.of(context).push(MaterialPageRoute(builder: (ctx)=> EditCategoryPicturePage(categoryPicture: picture, categoryDocID: widget.categoryDocID, pictureDocID: docID, categoryTitle: widget.category.title,)));
+                                              Navigator.of(context).push(
+                                                  MaterialPageRoute(
+                                                      builder: (ctx) =>
+                                                          EditCategoryPicturePage(
+                                                            categoryPicture: picture,
+                                                            categoryDocID: widget.category.categoryID,
+                                                            pictureDocID: docID,
+                                                            categoryTitle: widget.category.title,
+                                                          )));
                                             },
                                             child: SvgPicture.asset(
                                               icEdit,
@@ -268,7 +300,14 @@ class _EditCategoryState extends State<EditCategory> {
                                               if(index == 0 || index == picturesMap.length-1){
                                                 Utility.displaySuccessErrorSnackBar(context: context, title: "Action Not Allowed", successMessage: "The first and last picture of categories cannot be set to disabled", isError: true);
                                               }else{
-                                                BlocProvider.of<CategoriesCubit>(context).disablePicture(categoryID: widget.categoryDocID, docID: docID, setDisable: !picture.isDisabled, context: context);
+                                                BlocProvider.of<
+                                                            CategoriesCubit>(
+                                                        context)
+                                                    .disablePicture(
+                                                        categoryID: widget.category.categoryID,
+                                                        docID: docID,
+                                                        setDisable: !picture.isDisabled,
+                                                        context: context);
                                               }
                                             },
                                             child: SvgPicture.asset(
@@ -326,10 +365,20 @@ class _EditCategoryState extends State<EditCategory> {
     CategoryPictures lastItem = picturesMap[picturesMap.length-1][categoryKey];
 
     if(firstItem.isDisabled){
-      BlocProvider.of<CategoriesCubit>(context).disablePicture(categoryID: widget.categoryDocID, docID: picturesMap[0][docIDKey], setDisable: false, context: context, showSnackBar: false);
+      BlocProvider.of<CategoriesCubit>(context).disablePicture(
+          categoryID: widget.category.categoryID,
+          docID: picturesMap[0][docIDKey],
+          setDisable: false,
+          context: context,
+          showSnackBar: false);
     }
     if(lastItem.isDisabled){
-      BlocProvider.of<CategoriesCubit>(context).disablePicture(categoryID: widget.categoryDocID, docID: picturesMap[picturesMap.length-1][docIDKey], setDisable: false, context: context, showSnackBar: false);
+      BlocProvider.of<CategoriesCubit>(context).disablePicture(
+          categoryID: widget.category.categoryID,
+          docID: picturesMap[picturesMap.length - 1][docIDKey],
+          setDisable: false,
+          context: context,
+          showSnackBar: false);
     }
   }
 }

@@ -2,15 +2,15 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../bloc/categories_bloc/categories_cubit.dart';
-import '../../constants/strings.dart';
-import '../../constants/styles_colors.dart';
-import '../../model/category_pictures.dart';
-import '../../utils/utility.dart';
-import '../widgets/app_textfield.dart';
-import '../widgets/cached_image.dart';
-import '../widgets/loading_widget.dart';
-import '../widgets/primary_btn.dart';
+import '../../../bloc/categories_bloc/categories_cubit.dart';
+import '../../../constants/strings.dart';
+import '../../../constants/styles_colors.dart';
+import '../../../model/category_pictures.dart';
+import '../../../utils/utility.dart';
+import '../../widgets/app_textfield.dart';
+import '../../widgets/cached_image.dart';
+import '../../widgets/loading_widget.dart';
+import '../../widgets/primary_btn.dart';
 class EditCategoryPicturePage extends StatefulWidget{
   const EditCategoryPicturePage({super.key,required this.categoryPicture, required this.categoryDocID, required this.categoryTitle, required this.pictureDocID});
   final CategoryPictures categoryPicture;

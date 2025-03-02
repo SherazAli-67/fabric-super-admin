@@ -1,9 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:fabric_admin/src/model/redwood_category.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-
 import '../../../bloc/sub_categories_bloc/sub_categories_cubit.dart';
 import '../../../constants/app_icons_path.dart';
 import '../../../constants/strings.dart';
@@ -17,12 +15,10 @@ import 'create_sub_category.dart';
 import 'edit_subcategory_picture_page.dart';
 
 class SubCategoriesPicturesPage extends StatefulWidget{
-  const SubCategoriesPicturesPage({super.key, required this.subCategoryDocID, required this.subCategory, required this.parentCategoryDocID, required this.parentCategory});
-  final String subCategoryDocID;
+  const SubCategoriesPicturesPage({super.key, required this.parentCategoryDocID, required this.subCategory, required this.childCategoryDocID});
   final SubCategoryModel subCategory;
+  final String childCategoryDocID;
   final String parentCategoryDocID;
-  final CategoryModel parentCategory;
-
   @override
   State<SubCategoriesPicturesPage> createState() => _SubCategoriesPicturesPageState();
 }
@@ -52,7 +48,12 @@ class _SubCategoriesPicturesPageState extends State<SubCategoriesPicturesPage> {
                   BlocConsumer<SubCategoriesCubit, SubCategoriesState>(
                     builder: (BuildContext context, SubCategoriesState state) {
                       return GestureDetector(
-                          onTap: ()=> BlocProvider.of<SubCategoriesCubit>(context).deleteCategory(parentCategoryDocID: widget.parentCategoryDocID, categoryID: widget.subCategoryDocID),
+                          onTap: () =>
+                              BlocProvider.of<SubCategoriesCubit>(context)
+                                  .deleteCategory(
+                                  parentCategoryDocID: widget.parentCategoryDocID,
+                                  childCategoryDocID: widget.childCategoryDocID,
+                                  subCategoryID: widget.subCategory.docID),
                           child: SvgPicture.asset(icDelete, colorFilter: const ColorFilter.mode(Colors.red, BlendMode.srcIn),));
                     },
                     listener: (BuildContext context, SubCategoriesState state) {
@@ -68,12 +69,11 @@ class _SubCategoriesPicturesPageState extends State<SubCategoriesPicturesPage> {
                         var result =
                             await Navigator.of(context).push(MaterialPageRoute(
                                 builder: (ctx) => CreateSubCategory(
-                                      category: widget.parentCategory,
-                                      parentCatDocID: widget.parentCategoryDocID,
+                                      parentCategoryDocID: widget.parentCategoryDocID,
                                       comingForUpdate: true,
                                       subCategoryTitle: categoryTitle,
                                       subCategoryCode: categoryCode,
-                                      subCategoryDocID: widget.subCategoryDocID,
+                                      subCategoryDocID: widget.subCategory.docID, childCategoryDocID:widget.childCategoryDocID,
                                     )));
                         if(result != null){
                           categoryTitle = result['result']['title'];
@@ -89,7 +89,14 @@ class _SubCategoriesPicturesPageState extends State<SubCategoriesPicturesPage> {
           )
         ],
       ),
-      floatingActionButton: FloatingActionButton(onPressed: ()=> BlocProvider.of<SubCategoriesCubit>(context).uploadingCategoryPictures(parentCategoryDocID: widget.parentCategoryDocID, subCategoryDocID: widget.subCategoryDocID,), child: const Icon(Icons.add)),
+      floatingActionButton: FloatingActionButton(
+          onPressed: () => BlocProvider.of<SubCategoriesCubit>(context)
+                  .uploadingCategoryPictures(
+            parentCategoryDocID: widget.parentCategoryDocID,
+                childCategoryDocID: widget.childCategoryDocID,
+                subCategoryDocID: widget.subCategory.docID,
+              ),
+          child: const Icon(Icons.add)),
       body: SafeArea(
         child: Column(
           children: [
@@ -162,7 +169,13 @@ class _SubCategoriesPicturesPageState extends State<SubCategoriesPicturesPage> {
                   );
                 }
                 return StreamBuilder(
-                    stream: FirebaseFirestore.instance.collection(categoriesCollection).doc(widget.parentCategoryDocID).collection(subCategoriesCollection).doc(widget.subCategoryDocID).collection(categoryPicturesCollection).snapshots(),
+                    stream: FirebaseFirestore.instance
+                        .collection(categoriesCollection)
+                        .doc(widget.childCategoryDocID)
+                        .collection(subCategoriesCollection)
+                        .doc(widget.subCategory.docID)
+                        .collection(categoryPicturesCollection)
+                        .snapshots(),
                     builder: (ctx, snapshot){
                       if(snapshot.hasData){
                         List<Map<String, dynamic>> picturesMap = snapshot.data!.docs.map((e){
@@ -214,7 +227,12 @@ class _SubCategoriesPicturesPageState extends State<SubCategoriesPicturesPage> {
                                         child: Row(
                                           children: [
                                             GestureDetector(
-                                              onTap: ()=>  BlocProvider.of<SubCategoriesCubit>(context).deleteCategoryPicture(parentCategoryDocID: widget.parentCategoryDocID, subCategoryDocID: widget.subCategoryDocID, pictureDocID: docID),
+                                              onTap: () => BlocProvider.of<SubCategoriesCubit>(context)
+                                                  .deleteCategoryPicture(
+                                                parentCategoryDocID: widget.parentCategoryDocID,
+                                                      childCategoryDocID: widget.childCategoryDocID,
+                                                      subCategoryDocID: widget.subCategory.docID,
+                                                      pictureDocID: docID),
                                               child: SvgPicture.asset(
                                                 icDelete,
                                                 colorFilter: const ColorFilter.mode(Colors.red, BlendMode.srcIn),
@@ -223,8 +241,15 @@ class _SubCategoriesPicturesPageState extends State<SubCategoriesPicturesPage> {
                                             const VerticalDivider(),
                                             GestureDetector(
                                               onTap: (){
-                                                Navigator.of(context).push(MaterialPageRoute(builder: (ctx)=> EditSubCatPicture(categoryPicture: picture, parentCategoryDocID: widget.parentCategoryDocID, subCatDocID: widget.subCategoryDocID, pictureDocID: docID)));
-                                                },
+                                                Navigator.of(context).push(
+                                                    MaterialPageRoute(
+                                                        builder: (ctx) => EditSubCatPicture(
+                                                          parentCatDocID: widget.parentCategoryDocID,
+                                                            categoryPicture: picture,
+                                                            childCategoryDocID: widget.childCategoryDocID,
+                                                            subCatDocID: widget.subCategory.docID,
+                                                            pictureDocID: docID)));
+                                              },
                                               child: SvgPicture.asset(
                                                 icEdit, colorFilter: const ColorFilter.mode(Colors.grey, BlendMode.srcIn),
                                               ),
@@ -235,7 +260,14 @@ class _SubCategoriesPicturesPageState extends State<SubCategoriesPicturesPage> {
                                                 if(index == 0 || index == picturesMap.length-1){
                                                   Utility.displaySuccessErrorSnackBar(context: context, title: "Action Not Allowed", successMessage: "The first and last picture of categories cannot be set to disabled", isError: true);
                                                 }else{
-                                                  BlocProvider.of<SubCategoriesCubit>(context).disablePicture(parentCategoryDocID: widget.parentCategoryDocID, subCategoryDocID: widget.subCategoryDocID, pictureDocID: docID, setDisable: !picture.isDisabled, context: context);
+                                                  BlocProvider.of<SubCategoriesCubit>(context)
+                                                      .disablePicture(
+                                                    parentCategoryDocID: widget.parentCategoryDocID,
+                                                          childCategoryDocID: widget.childCategoryDocID,
+                                                          subCategoryDocID: widget.subCategory.docID,
+                                                          pictureDocID: docID,
+                                                          setDisable: !picture.isDisabled,
+                                                          context: context);
                                                 }
                                               },
 
@@ -273,10 +305,24 @@ class _SubCategoriesPicturesPageState extends State<SubCategoriesPicturesPage> {
     CategoryPictures lastItem = picturesMap[picturesMap.length-1][categoryKey];
 
     if(firstItem.isDisabled){
-      BlocProvider.of<SubCategoriesCubit>(context).disablePicture(parentCategoryDocID: widget.parentCategoryDocID, subCategoryDocID: widget.subCategoryDocID, pictureDocID:  picturesMap[0][docIDKey], setDisable: false, context: context, showSnackBar: false);
+      BlocProvider.of<SubCategoriesCubit>(context).disablePicture(
+        parentCategoryDocID: widget.parentCategoryDocID,
+          childCategoryDocID: widget.childCategoryDocID,
+          subCategoryDocID: widget.subCategory.docID,
+          pictureDocID: picturesMap[0][docIDKey],
+          setDisable: false,
+          context: context,
+          showSnackBar: false);
     }
     if(lastItem.isDisabled){
-      BlocProvider.of<SubCategoriesCubit>(context).disablePicture(parentCategoryDocID: widget.parentCategoryDocID, subCategoryDocID: widget.subCategoryDocID, pictureDocID: picturesMap[picturesMap.length-1][docIDKey], setDisable: false, context: context, showSnackBar: false);
+      BlocProvider.of<SubCategoriesCubit>(context).disablePicture(
+        parentCategoryDocID: widget.parentCategoryDocID,
+          childCategoryDocID: widget.childCategoryDocID,
+          subCategoryDocID: widget.subCategory.docID,
+          pictureDocID: picturesMap[picturesMap.length - 1][docIDKey],
+          setDisable: false,
+          context: context,
+          showSnackBar: false);
     }
   }
 }

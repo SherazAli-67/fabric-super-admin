@@ -11,3 +11,5 @@ const icCategory = 'assets/images/category.svg';
 const icSubCategory = 'assets/images/sub_category.svg';
 const icUploadProfile ='assets/images/ic_upload_profile.png';
 const icGallery ='assets/images/ic_gallery.svg';
+const icApp = 'assets/images/app_icon_img.png';
+const icHeaderWidget = 'assets/images/heading_widget.svg';

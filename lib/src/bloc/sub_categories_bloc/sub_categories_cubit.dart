@@ -1,5 +1,4 @@
 import 'dart:io';
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:firebase_storage/firebase_storage.dart';
@@ -18,11 +17,21 @@ part 'sub_categories_state.dart';
 class SubCategoriesCubit extends Cubit<SubCategoriesState>{
   SubCategoriesCubit() : super(SubCategoriesInitialState());
 
-  void onCreateNewSubCategory({required String categoryDocID, required SubCategoryModel subCategory}) async{
-    CollectionReference subCatCollectionRef = FirebaseFirestore.instance.collection(categoriesCollection).doc(categoryDocID).collection(subCategoriesCollection);
+  void onCreateNewSubCategory(
+      {
+        required String parentCategoryDocID,
+        required String childCategoryDocID,
+        required SubCategoryModel subCategory,
+      }) async {
+    CollectionReference subCatCollectionRef = FirebaseFirestore.instance
+        .collection(categoriesCollection)
+        .doc(parentCategoryDocID)
+        .collection(categoriesCollection)
+        .doc(childCategoryDocID)
+        .collection(subCategoriesCollection);
     try{
       emit(CreatingSubCategory());
-      await subCatCollectionRef.add(subCategory.toMap());
+      await subCatCollectionRef.doc(subCategory.docID).set(subCategory.toMap());
       emit(CreatedSubCategory());
     }catch(e){
       String errorMessage = e.toString();
@@ -36,8 +45,16 @@ class SubCategoriesCubit extends Cubit<SubCategoriesState>{
     }
   }
 
-  void onDeleteSubCategoryClick({required String parentCategoryDocID, required String childCategoryDocId})async{
-    DocumentReference subCatCollectionRef = FirebaseFirestore.instance.collection(categoriesCollection).doc(parentCategoryDocID).collection(subCategoriesCollection).doc(childCategoryDocId);
+  void onDeleteSubCategoryClick({
+    required String parentCategoryDocID,
+    required String childCategoryDocID, required String subCategoryDocID})async{
+    DocumentReference subCatCollectionRef = FirebaseFirestore.instance
+        .collection(categoriesCollection)
+        .doc(parentCategoryDocID)
+        .collection(categoriesCollection)
+        .doc(childCategoryDocID)
+        .collection(subCategoriesCollection)
+        .doc(subCategoryDocID);
     await subCatCollectionRef.delete();
   }
 
@@ -45,17 +62,30 @@ class SubCategoriesCubit extends Cubit<SubCategoriesState>{
     emit(SelectedImage(imageUrl: imageUrl));
   }
 
-  void deleteCategoryPicture({required String parentCategoryDocID, required subCategoryDocID, required String pictureDocID})async{
-    await  FirebaseFirestore.instance
+  void deleteCategoryPicture({
+    required String parentCategoryDocID,
+    required String childCategoryDocID,
+    required subCategoryDocID,
+    required String pictureDocID,
+  }) async {
+    await FirebaseFirestore.instance
         .collection(categoriesCollection)
         .doc(parentCategoryDocID)
+        .collection(categoriesCollection)
+        .doc(childCategoryDocID)
         .collection(subCategoriesCollection)
         .doc(subCategoryDocID)
-        .collection(categoryPicturesCollection).doc(pictureDocID)
+        .collection(categoryPicturesCollection)
+        .doc(pictureDocID)
         .delete();
   }
 
-  void editPictureOfCategory({required String parentCategoryDocID, required subCategoryDocID, required String pictureDocID,})async{
+  void editPictureOfCategory({
+    required String parentCategoryDocID,
+    required String childCategoryDocID,
+    required subCategoryDocID,
+    required String pictureDocID,
+  }) async {
     ImagePicker imagePicker = ImagePicker();
 
     XFile? selectedImage = await imagePicker.pickImage(source: ImageSource.gallery);
@@ -71,9 +101,13 @@ class SubCategoriesCubit extends Cubit<SubCategoriesState>{
         await FirebaseFirestore.instance
             .collection(categoriesCollection)
             .doc(parentCategoryDocID)
+            .collection(categoriesCollection)
+            .doc(childCategoryDocID)
             .collection(subCategoriesCollection)
             .doc(subCategoryDocID)
-            .collection(categoryPicturesCollection).doc(pictureDocID).update({"image" : downloadUrl});
+            .collection(categoryPicturesCollection)
+            .doc(pictureDocID)
+            .update({"image" : downloadUrl});
         emit(UpdatedSubCatPicture());
       }catch(e){
         emit(UpdatingSubCatPictureFailed(errorMessage: e.toString()));
@@ -81,13 +115,24 @@ class SubCategoriesCubit extends Cubit<SubCategoriesState>{
     }
   }
 
-  void disablePicture({required String parentCategoryDocID, required subCategoryDocID, required String pictureDocID, required bool setDisable, required BuildContext context, showSnackBar = true})async{
-    await  FirebaseFirestore.instance
+  void disablePicture({
+    required String parentCategoryDocID,
+    required String childCategoryDocID,
+    required subCategoryDocID,
+    required String pictureDocID,
+    required bool setDisable,
+    required BuildContext context,
+    showSnackBar = true,
+  }) async {
+    await FirebaseFirestore.instance
         .collection(categoriesCollection)
         .doc(parentCategoryDocID)
+        .collection(categoriesCollection)
+        .doc(childCategoryDocID)
         .collection(subCategoriesCollection)
         .doc(subCategoryDocID)
-        .collection(categoryPicturesCollection).doc(pictureDocID)
+        .collection(categoryPicturesCollection)
+        .doc(pictureDocID)
         .update({'isDisabled' : setDisable});
     if(showSnackBar){
       if(setDisable){
@@ -98,7 +143,11 @@ class SubCategoriesCubit extends Cubit<SubCategoriesState>{
     }
   }
 
-  Future<void> uploadingCategoryPictures({required String parentCategoryDocID, required subCategoryDocID,}) async {
+  Future<void> uploadingCategoryPictures({
+    required String parentCategoryDocID,
+    required String childCategoryDocID,
+    required subCategoryDocID,
+  }) async {
     try{
 
       FilePickerResult? result = await FilePicker.platform.pickFiles(
@@ -117,7 +166,12 @@ class SubCategoriesCubit extends Cubit<SubCategoriesState>{
           final downloadUrl = await storageRef.getDownloadURL();
           pictures.add(CategoryPictures(imageUrl: downloadUrl, createdAt: createAt.toString()));
         }
-        final categoriesRef = FirebaseFirestore.instance.collection(categoriesCollection).doc(parentCategoryDocID).collection(subCategoriesCollection);
+        final categoriesRef = FirebaseFirestore.instance
+            .collection(categoriesCollection)
+            .doc(parentCategoryDocID)
+            .collection(categoriesCollection)
+            .doc(childCategoryDocID)
+            .collection(subCategoriesCollection);
         for (var element in pictures) {
           categoriesRef.doc(subCategoryDocID).collection(categoryPicturesCollection).add(element.toMap());
         }
@@ -138,22 +192,36 @@ class SubCategoriesCubit extends Cubit<SubCategoriesState>{
     }
   }
 
-  void deleteCategory({required String parentCategoryDocID, required String categoryID,})async{
+  void deleteCategory({
+    required String parentCategoryDocID,
+    required String childCategoryDocID,
+    required String subCategoryID,
+  }) async {
     emit(DeletingSubCategory());
     await FirebaseFirestore.instance
         .collection(categoriesCollection)
-        .doc(parentCategoryDocID).collection(subCategoriesCollection).doc(categoryID).delete();
+        .doc(parentCategoryDocID)
+        .collection(categoriesCollection)
+        .doc(childCategoryDocID)
+        .collection(subCategoriesCollection)
+        .doc(subCategoryID).delete();
     emit(SubCategoryDeleted());
   }
 
-
-  Future<void> updateSubCategory({required String updatedCategoryTitle, required updatedCategoryCode,required String parentDocID, required String subCategoryDocID}) async {
-   debugPrint("In UPdate SUbCategory");
+  Future<void> updateSubCategory({
+    required String updatedCategoryTitle,
+    required updatedCategoryCode,
+    required String parentCategoryDocID,
+    required String childCatDocID,
+    required String subCategoryDocID,
+      }) async {
     try{
       emit(SubCategoryUpdating());
       await FirebaseFirestore.instance
           .collection(categoriesCollection)
-          .doc(parentDocID)
+          .doc(parentCategoryDocID)
+          .collection(categoriesCollection)
+          .doc(childCatDocID)
           .collection(subCategoriesCollection)
           .doc(subCategoryDocID)
           .update({
@@ -170,10 +238,7 @@ class SubCategoriesCubit extends Cubit<SubCategoriesState>{
       }else if(e is PlatformException){
         errorMessage = e.message!;
       }
-
       emit(SubCategoryUpdatedFailed(errorMessage: errorMessage));
     }
   }
-
-
 }

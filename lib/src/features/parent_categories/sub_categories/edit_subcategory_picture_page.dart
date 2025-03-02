@@ -13,9 +13,10 @@ import '../../widgets/loading_widget.dart';
 import '../../widgets/primary_btn.dart';
 
 class EditSubCatPicture extends StatefulWidget{
-  const EditSubCatPicture({super.key,required this.categoryPicture, required this.parentCategoryDocID, required this.subCatDocID, required this.pictureDocID});
+  const EditSubCatPicture({super.key,required this.parentCatDocID, required this.categoryPicture, required this.childCategoryDocID, required this.subCatDocID, required this.pictureDocID});
   final CategoryPictures categoryPicture;
-  final String parentCategoryDocID;
+  final String parentCatDocID;
+  final String childCategoryDocID;
   final String subCatDocID;
   final String pictureDocID;
 
@@ -59,8 +60,13 @@ class _EditSubCatPictureState extends State<EditSubCatPicture> {
                   return const LoadingWidget();
                 }
                 return GestureDetector(
-                  onTap: ()=> BlocProvider.of<SubCategoriesCubit>(context).editPictureOfCategory(parentCategoryDocID: widget.parentCategoryDocID, subCategoryDocID: widget.subCatDocID, pictureDocID: widget.pictureDocID),
-                  child: Container(
+                onTap: () => BlocProvider.of<SubCategoriesCubit>(context)
+                    .editPictureOfCategory(
+                  parentCategoryDocID: widget.parentCatDocID,
+                        childCategoryDocID: widget.childCategoryDocID,
+                        subCategoryDocID: widget.subCatDocID,
+                        pictureDocID: widget.pictureDocID),
+                child: Container(
                     width: double.infinity,
                     decoration: BoxDecoration(borderRadius: BorderRadius.circular(10),),
                     child: ClipRRect(
@@ -107,7 +113,7 @@ class _EditSubCatPictureState extends State<EditSubCatPicture> {
     try{
       await FirebaseFirestore.instance
           .collection(categoriesCollection)
-          .doc(widget.parentCategoryDocID)
+          .doc(widget.childCategoryDocID)
           .collection(subCategoriesCollection)
           .doc(widget.subCatDocID)
           .collection(categoryPicturesCollection).doc(widget.pictureDocID).update({"pictureCode" : pictureCode});

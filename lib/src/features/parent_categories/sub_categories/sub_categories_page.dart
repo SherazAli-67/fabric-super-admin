@@ -1,5 +1,4 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:fabric_admin/src/model/redwood_category.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
@@ -14,10 +13,10 @@ import 'create_sub_category.dart';
 import 'sub_categories_pictures_page.dart';
 
 class SubCategoriesPage extends StatefulWidget{
-  final String parentCategoryDocID;
-  final CategoryModel parentCategory;
-  
-  const SubCategoriesPage({super.key, required this.parentCategoryDocID, required this.parentCategory});
+  final String parentCatDocID;
+  final String childCatDocID;
+  final String childCatTitle;
+  const SubCategoriesPage({super.key,required this.parentCatDocID, required this.childCatTitle, required this.childCatDocID});
 
   @override
   State<SubCategoriesPage> createState() => _SubCategoriesPageState();
@@ -30,21 +29,28 @@ class _SubCategoriesPageState extends State<SubCategoriesPage> {
   void initState() {
     // TODO: implement initState
     super.initState();
-    subCategoriesCollectionRef = FirebaseFirestore.instance.collection(categoriesCollection).doc(widget.parentCategoryDocID).collection(subCategoriesCollection);
+    subCategoriesCollectionRef = FirebaseFirestore.instance
+        .collection(categoriesCollection)
+        .doc(widget.parentCatDocID)
+        .collection(categoriesCollection)
+        .doc(widget.childCatDocID)
+        .collection(subCategoriesCollection);
   }
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('${widget.parentCategory.title} - Sub categories', style: headingTextStyle,),
+        title: Text('${widget.childCatTitle} - Sub categories', style: headingTextStyle,),
       ),
       floatingActionButton: FloatingActionButton.extended(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(45)),
         icon: const Icon(Icons.add),
         onPressed: () => Navigator.of(context).push(MaterialPageRoute(
             builder: (ctx) => CreateSubCategory(
-                category: widget.parentCategory,
-                parentCatDocID: widget.parentCategoryDocID))), label: const Text("Create New Sub Category"),
+                  parentCategoryDocID: widget.parentCatDocID,
+              childCategoryDocID: widget.childCatDocID,
+                ))),
+        label: const Text("Create New Sub Category"),
       ),
       body: SafeArea(
         child: Column(
@@ -83,8 +89,12 @@ class _SubCategoriesPageState extends State<SubCategoriesPage> {
                                         builder: (cont) {
                                           return ElevatedButton(
                                             onPressed: () async{
-                                              BlocProvider.of<SubCategoriesCubit>(context).onDeleteSubCategoryClick(parentCategoryDocID: widget.parentCategoryDocID, childCategoryDocId: subCategoryDocID);
-                                              Slidable.of(cont)!.close();
+                                                BlocProvider.of<SubCategoriesCubit>(context)
+                                                    .onDeleteSubCategoryClick(
+                                                    parentCategoryDocID: widget.parentCatDocID,
+                                                        childCategoryDocID: widget.childCatDocID,
+                                                        subCategoryDocID: subCategoryDocID);
+                                                Slidable.of(cont)!.close();
                                             },
                                             style: ElevatedButton.styleFrom(
                                               shape: const CircleBorder(),
@@ -102,8 +112,15 @@ class _SubCategoriesPageState extends State<SubCategoriesPage> {
                                     ],
                                   ),
                                   child:  ListTile(
-                                    onTap: ()=> Navigator.of(context).push(MaterialPageRoute(builder: (ctx)=> SubCategoriesPicturesPage(subCategoryDocID: subCategoryDocID, subCategory: subCategory, parentCategoryDocID: widget.parentCategoryDocID, parentCategory: widget.parentCategory,))),
-                                    leading: CircleAvatar(
+                                      onTap: () => Navigator.of(context).push(
+                                          MaterialPageRoute(
+                                              builder: (ctx) =>
+                                                  SubCategoriesPicturesPage(
+                                                    parentCategoryDocID: widget.parentCatDocID,
+                                                    subCategory: subCategory,
+                                                    childCategoryDocID: widget.childCatDocID,
+                                                  ))),
+                                      leading: CircleAvatar(
                                       radius: 45,
                                       backgroundColor: Utility.getRandomColor(),
                                       child: Text(subCategory.code, textAlign: TextAlign.center, style: smallTextStyle.copyWith(color: Colors.white, fontSize: 12),),

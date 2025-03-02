@@ -3,7 +3,6 @@ import 'package:fabric_admin/src/model/redwood_category.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-
 import '../../bloc/categories_bloc/categories_cubit.dart';
 import '../../constants/app_icons_path.dart';
 import '../../constants/strings.dart';
@@ -14,10 +13,11 @@ import '../widgets/loading_widget.dart';
 import '../widgets/primary_btn.dart';
 
 class CreateNewCategoryPage extends StatefulWidget{
-  const CreateNewCategoryPage({super.key, this.comingForUpdate = false, this.category, this.categoryDocID = ''});
+  const CreateNewCategoryPage({super.key, this.comingForUpdate = false, required this.parentCategoryDocID, this.childCategory});
   final bool comingForUpdate;
-  final CategoryModel? category;
-  final String categoryDocID;
+  final CategoryModel? childCategory;
+  final String parentCategoryDocID;
+  // final CategoryModel parentCategory;
   @override
   State<CreateNewCategoryPage> createState() => _CreateNewCategoryPageState();
 }
@@ -35,8 +35,8 @@ class _CreateNewCategoryPageState extends State<CreateNewCategoryPage> {
     categoryCodeController = TextEditingController();
 
     if(widget.comingForUpdate){
-      categoryTitleController.text = widget.category!.title;
-      categoryCodeController.text = widget.category!.categoryCode;
+      categoryTitleController.text = widget.childCategory!.title;
+      categoryCodeController.text = widget.childCategory!.categoryCode;
     }
   }
 
@@ -153,19 +153,27 @@ class _CreateNewCategoryPageState extends State<CreateNewCategoryPage> {
                           }
                           if(widget.comingForUpdate){
                             CategoryModel category = CategoryModel(
-                                imageUrl: file == null ? widget.category!.imageUrl: file!.path,
+                                imageUrl: file == null ? widget.childCategory!.imageUrl: file!.path,
                                 categoryCode: description,
                                 title: title,
-                                createdAt:widget.category!.createdAt);
+                                createdAt:widget.childCategory!.createdAt,
+                              categoryID: widget.childCategory!.categoryID
+                            );
                             BlocProvider.of<CategoriesCubit>(context)
-                                .updateCategory(
-                              category: category,
+                                . updateChildCategoryCategory(
+                              childCategory: category,
                               isImageUpdated: file != null,
-                              docID: widget.categoryDocID,
+                              parentCatDocID: widget.parentCategoryDocID
                             );
                           }else{
-                            BlocProvider.of<CategoriesCubit>(context).addNewCategory(categoryCode: description, categoryTitle: title, imageFile: file!);
-                          }
+                          BlocProvider.of<CategoriesCubit>(context)
+                              .addNewCategory(
+                                  categoryCode: description,
+                                  categoryTitle: title,
+                                  imageFile: file!,
+                            parentCategoryDocID: widget.parentCategoryDocID
+                          );
+                        }
                         }, isLoading: state is CategoryUpdating || state is UploadingCategory || state is UploadingImage))
                   ],
                 ),
@@ -231,7 +239,7 @@ class _CreateNewCategoryPageState extends State<CreateNewCategoryPage> {
                       height: size.height*0.5,
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(10),
-                        child: Image.network(widget.category!.imageUrl, fit: BoxFit.cover,),
+                        child: Image.network(widget.childCategory!.imageUrl, fit: BoxFit.cover,),
                       ),
                     ),
                   );

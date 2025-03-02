@@ -1,7 +1,6 @@
-import 'package:fabric_admin/src/model/redwood_category.dart';
+import 'package:fabric_admin/src/services/categories_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
 import '../../../bloc/sub_categories_bloc/sub_categories_cubit.dart';
 import '../../../constants/strings.dart';
 import '../../../model/sub_category_model.dart';
@@ -12,13 +11,13 @@ import '../../widgets/loading_widget.dart';
 import '../../widgets/primary_btn.dart';
 
 class CreateSubCategory extends StatefulWidget{
-  final CategoryModel category;
-  final String parentCatDocID;
+  final String parentCategoryDocID;
+  final String childCategoryDocID;
   final bool comingForUpdate;
   final String? subCategoryTitle;
   final String? subCategoryCode;
   final String? subCategoryDocID;
-  const CreateSubCategory({super.key, required this.category,required this.parentCatDocID, this.comingForUpdate = false, this.subCategoryTitle, this.subCategoryCode, this.subCategoryDocID});
+  const CreateSubCategory({super.key, required this.childCategoryDocID, required this.parentCategoryDocID, this.comingForUpdate = false, this.subCategoryTitle, this.subCategoryCode, this.subCategoryDocID});
 
   @override
   State<CreateSubCategory> createState() => _CreateSubCategoryState();
@@ -53,7 +52,7 @@ class _CreateSubCategoryState extends State<CreateSubCategory> {
     size = MediaQuery.of(context).size;
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.category.title),
+        title: const Text('Create Sub Category'),
       ),
       body: SafeArea(
         child:
@@ -64,12 +63,21 @@ class _CreateSubCategoryState extends State<CreateSubCategory> {
             }
             return Column(
               children: [
-                Expanded(child: Container(
-                  width: double.infinity,
-                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(10),),
-                  child: ClipRRect(
-                      borderRadius: BorderRadius.circular(10),
-                      child: CachedImage(imageUrl: widget.category.imageUrl, isSelected: true,)),
+                Expanded(child: StreamBuilder(
+                  stream: CategoriesService.getParentCategoryByID(docID: widget.parentCategoryDocID),
+                  builder: (ctx, snapshot){
+                    if(snapshot.hasData){
+                      return Container(
+                        width: double.infinity,
+                        decoration: BoxDecoration(borderRadius: BorderRadius.circular(10),),
+                        child: ClipRRect(
+                            borderRadius: BorderRadius.circular(10),
+                            child: CachedImage(imageUrl: snapshot.requireData.imageUrl, isSelected: true,)),
+                      );
+                    }
+
+                    return const LoadingWidget();
+                  },
                 )),
                 const SizedBox(height: 20,),
                 Padding(padding: const EdgeInsets.symmetric(horizontal: 20,vertical: 10), child: Column(
@@ -121,8 +129,13 @@ class _CreateSubCategoryState extends State<CreateSubCategory> {
     }
     //Call API to create sub-category
     String createdAt = DateTime.now().toString();
-    SubCategoryModel subCategory = SubCategoryModel(title: subCategoryTitle, code: subCategoryCode, createdAt: createdAt);
-    BlocProvider.of<SubCategoriesCubit>(context).onCreateNewSubCategory(categoryDocID: widget.parentCatDocID, subCategory: subCategory);
+    String docID = DateTime.now().millisecondsSinceEpoch.toString();
+    SubCategoryModel subCategory = SubCategoryModel(
+        title: subCategoryTitle, code: subCategoryCode, createdAt: createdAt, docID: docID);
+    BlocProvider.of<SubCategoriesCubit>(context).onCreateNewSubCategory(
+      parentCategoryDocID: widget.parentCategoryDocID,
+        childCategoryDocID: widget.parentCategoryDocID,
+        subCategory: subCategory);
   }
 
   void onUpdateBtnClick(){
@@ -134,6 +147,11 @@ class _CreateSubCategoryState extends State<CreateSubCategory> {
       return;
     }
 
-    BlocProvider.of<SubCategoriesCubit>(context).updateSubCategory(subCategoryDocID: widget.subCategoryDocID!, updatedCategoryTitle: subCategoryTitle, updatedCategoryCode: subCategoryCode,parentDocID: widget.parentCatDocID);
+    BlocProvider.of<SubCategoriesCubit>(context).updateSubCategory(
+        parentCategoryDocID: widget.parentCategoryDocID,
+        subCategoryDocID: widget.subCategoryDocID!,
+        updatedCategoryTitle: subCategoryTitle,
+        updatedCategoryCode: subCategoryCode,
+        childCatDocID: widget.parentCategoryDocID);
   }
 }

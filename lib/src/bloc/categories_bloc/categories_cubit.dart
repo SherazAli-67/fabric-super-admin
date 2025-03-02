@@ -30,7 +30,7 @@ class CategoriesCubit extends Cubit<CategoriesState>{
     }
   }
 
-  Future<void> addNewCategory({required String categoryTitle, required String categoryCode, required File imageFile}) async {
+  Future<void> addNewCategory({required String categoryTitle, required String categoryCode, required File imageFile, String? parentCategoryDocID}) async {
     emit(UploadingImage());
     try{
       /*final storageRef = FirebaseStorage.instance.ref().child('images/${DateTime.now().millisecondsSinceEpoch}.jpg');
@@ -40,11 +40,22 @@ class CategoriesCubit extends Cubit<CategoriesState>{
 
       // Get the download URL for the uploaded image
       final downloadUrl = await storageRef.getDownloadURL();*/
-      const downloadUrl = 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8U29mYXxlbnwwfHwwfHx8MA%3D%3D';
+      const downloadUrl = 'https://images.unsplash.com/photo-1617596225496-1d9da33a144b?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTB8fEN1cnRhaW5zfGVufDB8fDB8fHww';
       final categoriesRef = FirebaseFirestore.instance.collection(categoriesCollection);
       String createdAt = DateTime.now().toString();
-      CategoryModel category = CategoryModel(imageUrl: downloadUrl, categoryCode: categoryCode, title: categoryTitle, createdAt: createdAt);
-      await categoriesRef.add(category.toMap());
+      String docID = DateTime.now().millisecondsSinceEpoch.toString();
+      CategoryModel category = CategoryModel(
+          imageUrl: downloadUrl,
+          categoryCode: categoryCode,
+          title: categoryTitle,
+          createdAt: createdAt,
+          categoryID: docID
+      );
+      if(parentCategoryDocID != null){
+        await categoriesRef.doc(parentCategoryDocID).collection(categoriesCollection).doc(docID).set(category.toMap());
+      }else{
+        await categoriesRef.doc(docID).set(category.toMap());
+      }
       emit(UploadedCategory());
     }catch(e){
       String errorMessage = e.toString();
@@ -53,26 +64,61 @@ class CategoriesCubit extends Cubit<CategoriesState>{
       }else if(e is PlatformException){
         errorMessage = e.message!;
       }
-      
       emit(CategoryUploadingFailed(errorMessage: errorMessage));
     }
   }
 
-  Future<void> updateCategory({required CategoryModel category, required bool isImageUpdated, required String docID}) async {
+  Future<void> updateParentCategory({required CategoryModel category, required bool isImageUpdated,}) async {
     try{
-      if(isImageUpdated){
+      /*if(isImageUpdated){
         emit(CategoryUpdating());
-        debugPrint("Image is updated: $isImageUpdated, and docID: $docID");
+        debugPrint("Image is updated: $isImageUpdated, and docID: ${category.categoryID}");
         final storageRef = FirebaseStorage.instance.ref().child('images/${DateTime.now().millisecondsSinceEpoch}.jpg');
         // Upload the image to Firebase Storage
         await storageRef.putFile(File(category.imageUrl));
         // Get the download URL for the uploaded image
         String url = await storageRef.getDownloadURL();
         category.imageUrl = url;
+      }*/
+
+      await FirebaseFirestore.instance
+          .collection(categoriesCollection)
+          .doc(category.categoryID)
+          .update(category.toMap());
+      emit(CategoryUpdated(updatedImageUrl: category.imageUrl, updatedTitle: category.title, updatedCode: category.categoryCode));
+
+      debugPrint("Updating from cubit");
+    }catch(e){
+      String errorMessage = e.toString();
+      if(e is FirebaseException){
+        errorMessage = e.message!;
+      }else if(e is PlatformException){
+        errorMessage = e.message!;
       }
 
-      await FirebaseFirestore.instance.collection(categoriesCollection).doc(docID).update(category.toMap());
-      emit(CategoryUpdated(updatedImageUrl: category.imageUrl, updatedTitle: category.title, updatedCode: category.categoryCode));
+      debugPrint("Error found: $errorMessage");
+      emit(CategoryUpdatedFailed(errorMessage: errorMessage));
+    }
+  }
+
+  Future<void> updateChildCategoryCategory({required String parentCatDocID, required CategoryModel childCategory, required bool isImageUpdated,}) async {
+    try{
+      if(isImageUpdated){
+        emit(CategoryUpdating());
+        debugPrint("Image is updated: $isImageUpdated, and docID: ${childCategory.categoryID}");
+        final storageRef = FirebaseStorage.instance.ref().child('images/${DateTime.now().millisecondsSinceEpoch}.jpg');
+        // Upload the image to Firebase Storage
+        await storageRef.putFile(File(childCategory.imageUrl));
+        // Get the download URL for the uploaded image
+        String url = await storageRef.getDownloadURL();
+        childCategory.imageUrl = url;
+      }
+
+      await FirebaseFirestore.instance
+          .collection(categoriesCollection)
+          .doc(parentCatDocID).collection(categoriesCollection).doc(childCategory.categoryID)
+          .update(childCategory.toMap());
+      emit(CategoryUpdated(updatedImageUrl: childCategory.imageUrl, updatedTitle: childCategory.title, updatedCode: childCategory.categoryCode));
     }catch(e){
       String errorMessage = e.toString();
       if(e is FirebaseException){
@@ -185,11 +231,11 @@ class CategoriesCubit extends Cubit<CategoriesState>{
     }
   }
 
-  void deleteCategory({required String categoryTitle, required String categoryID,})async{
+  void deleteChildCategory({required String categoryTitle, required String categoryID, required String parentCatID})async{
     emit(DeletingCategory());
     await FirebaseFirestore.instance
         .collection(categoriesCollection)
-        .doc(categoryID).delete();
+        .doc(parentCatID).collection(categoriesCollection).doc(categoryID).delete();
     emit(CategoryDeleted());
   }
 }

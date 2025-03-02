@@ -5,12 +5,15 @@ class CategoryModel {
   final String categoryCode;
   final String title;
   final String createdAt;
+  final String categoryID;
+
 
   CategoryModel({
     required this.imageUrl,
     required this.categoryCode,
     required this.title,
     required this.createdAt,
+    required this.categoryID
   });
 
   Map<String, dynamic> toMap() {
@@ -18,7 +21,9 @@ class CategoryModel {
       'imageURL': imageUrl,
       'categoryCode': categoryCode,
       'title': title,
-      'createdAt': createdAt
+      'createdAt': createdAt,
+      'categoryID' : categoryID
+
     };
   }
 
@@ -27,6 +32,8 @@ class CategoryModel {
         imageUrl: map['imageURL'] ?? imageURL,
         categoryCode: map['categoryCode'] ?? '',
         title: map['title'] ?? '',
-        createdAt: map['createdAt'] ?? '');
+        createdAt: map['createdAt'] ?? '',
+        categoryID : map['categoryID'] ?? ''
+    );
   }
 }
