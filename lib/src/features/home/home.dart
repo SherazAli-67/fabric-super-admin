@@ -131,10 +131,7 @@ class _HomeState extends State<Home> {
                     builder: (ctx, snapshot) {
                       if (snapshot.hasData && snapshot.data != null) {
                         List<CategoryModel> categories = snapshot.requireData;
-                        categories.sort((a, b) =>
-                            a.createdAt.compareTo(b.createdAt));
-
-
+                        categories.sort((a, b) => a.createdAt.compareTo(b.createdAt));
                         return SizedBox(
                           height: size.height * 0.6,
                           child: ListView.builder(

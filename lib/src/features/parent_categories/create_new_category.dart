@@ -55,6 +55,7 @@ class _CreateNewCategoryPageState extends State<CreateNewCategoryPage> {
   }
   @override
   Widget build(BuildContext context) {
+    // debugPrint("ParentCatID: ${widget.parentCategoryDocID}");
     size = MediaQuery.of(context).size;
     return Scaffold(
       body: SafeArea(
@@ -160,7 +161,7 @@ class _CreateNewCategoryPageState extends State<CreateNewCategoryPage> {
                               categoryID: widget.childCategory!.categoryID
                             );
                             BlocProvider.of<CategoriesCubit>(context)
-                                . updateChildCategoryCategory(
+                                .updateChildCategoryCategory(
                               childCategory: category,
                               isImageUpdated: file != null,
                               parentCatDocID: widget.parentCategoryDocID

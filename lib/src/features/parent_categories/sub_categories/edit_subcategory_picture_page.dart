@@ -48,9 +48,7 @@ class _EditSubCatPictureState extends State<EditSubCatPicture> {
   Widget build(BuildContext context) {
     size = MediaQuery.of(context).size;
     return Scaffold(
-      appBar: AppBar(
-        title: const Text("Update Picture")
-      ),
+      appBar: AppBar(title: const Text("Update Picture")),
       body: SafeArea(
         child: Column(
           children: [
@@ -113,11 +111,16 @@ class _EditSubCatPictureState extends State<EditSubCatPicture> {
     try{
       await FirebaseFirestore.instance
           .collection(categoriesCollection)
+          .doc(widget.parentCatDocID)
+          .collection(categoriesCollection)
           .doc(widget.childCategoryDocID)
           .collection(subCategoriesCollection)
           .doc(widget.subCatDocID)
-          .collection(categoryPicturesCollection).doc(widget.pictureDocID).update({"pictureCode" : pictureCode});
+          .collection(categoryPicturesCollection)
+          .doc(widget.pictureDocID)
+          .update({"pictureCode": pictureCode});
       Navigator.of(context).pop();
+
     }catch(e){
       Utility.displaySuccessErrorSnackBar(context: context, title: "Updating Failed", successMessage: "Failed to update picture code", isError: true);
       debugPrint("Failed to update category picture code: ${e.toString()}");

@@ -21,9 +21,7 @@ class ChildCategoryPage extends StatelessWidget{
           onPressed: () => Navigator.of(context).push(MaterialPageRoute(
               builder: (ctx) => CreateNewCategoryPage(parentCategoryDocID: parentCategory.categoryID))),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(99) ),
-          child: const Icon(
-            Icons.add,
-          )
+          child: const Icon(Icons.add,)
       ),
       body: SafeArea(
         child: Stack(

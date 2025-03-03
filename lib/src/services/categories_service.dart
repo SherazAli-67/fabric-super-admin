@@ -1,7 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fabric_admin/src/constants/strings.dart';
 import 'package:fabric_admin/src/model/redwood_category.dart';
-import 'package:fabric_admin/src/model/sub_category_model.dart';
 
 class CategoriesService {
   static Stream<List<CategoryModel>> getParentCategories(){
@@ -31,7 +30,7 @@ class CategoriesService {
         .map((snapshot) => CategoryModel.fromMap(snapshot.data()!));
   }
 
-  static Stream<List<SubCategoryModel>> getSubCategories({required String parentCatDocID, required String childCatDocID}){
+  /*static Stream<List<SubCategoryModel>> getSubCategories({required String parentCatDocID, required String childCatDocID}){
 
-  }
+  }*/
 }

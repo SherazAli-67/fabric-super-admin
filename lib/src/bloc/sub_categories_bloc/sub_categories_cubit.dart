@@ -87,7 +87,6 @@ class SubCategoriesCubit extends Cubit<SubCategoriesState>{
     required String pictureDocID,
   }) async {
     ImagePicker imagePicker = ImagePicker();
-
     XFile? selectedImage = await imagePicker.pickImage(source: ImageSource.gallery);
     if(selectedImage != null){
       emit(UpdatingSubCatPicture());
@@ -97,7 +96,10 @@ class SubCategoriesCubit extends Cubit<SubCategoriesState>{
 
       // Get the download URL for the uploaded image
       final downloadUrl = await storageRef.getDownloadURL();
+      // final downloadUrl = 'https://images.unsplash.com/photo-1519961655809-34fa156820ff?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTR8fEN1cnRhaW5zfGVufDB8fDB8fHww';
       try{
+
+
         await FirebaseFirestore.instance
             .collection(categoriesCollection)
             .doc(parentCategoryDocID)
@@ -148,6 +150,7 @@ class SubCategoriesCubit extends Cubit<SubCategoriesState>{
     required String childCategoryDocID,
     required subCategoryDocID,
   }) async {
+
     try{
 
       FilePickerResult? result = await FilePicker.platform.pickFiles(
@@ -155,9 +158,16 @@ class SubCategoriesCubit extends Cubit<SubCategoriesState>{
           allowMultiple: true
       );
       if (result != null) {
+        debugPrint("Uploading pictures");
         emit(UploadingSubCategoryPictures());
         List<File> files = result.paths.map((path) => File(path!)).toList();
         List<CategoryPictures> pictures = [];
+
+        /*List<String> urls = [
+          'https://images.unsplash.com/photo-1599280611965-bef72efc48fb?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8M3x8Q3VydGFpbnN8ZW58MHx8MHx8fDA%3D',
+          'https://images.unsplash.com/photo-1617597190828-1bf579d485ee?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8NHx8Q3VydGFpbnN8ZW58MHx8MHx8fDA%3D',
+          'https://images.unsplash.com/photo-1628428988931-14bc33099075?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8OHx8Q3VydGFpbnN8ZW58MHx8MHx8fDA%3D'
+        ];*/
         // Upload the image to Firebase Storage
         for (var file in files) {
           DateTime createAt = DateTime.now();
@@ -175,7 +185,6 @@ class SubCategoriesCubit extends Cubit<SubCategoriesState>{
         for (var element in pictures) {
           categoriesRef.doc(subCategoryDocID).collection(categoryPicturesCollection).add(element.toMap());
         }
-
 
         emit(UploadedSubCategoryPictures());
       }

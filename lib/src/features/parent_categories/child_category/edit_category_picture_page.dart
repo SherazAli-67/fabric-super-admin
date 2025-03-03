@@ -12,12 +12,12 @@ import '../../widgets/cached_image.dart';
 import '../../widgets/loading_widget.dart';
 import '../../widgets/primary_btn.dart';
 class EditCategoryPicturePage extends StatefulWidget{
-  const EditCategoryPicturePage({super.key,required this.categoryPicture, required this.categoryDocID, required this.categoryTitle, required this.pictureDocID});
+  const EditCategoryPicturePage({super.key,required this.parentCatDocID,  required this.categoryPicture, required this.categoryDocID, required this.categoryTitle, required this.pictureDocID});
   final CategoryPictures categoryPicture;
   final String categoryDocID;
   final String pictureDocID;
   final String categoryTitle;
-
+  final String parentCatDocID;
   @override
   State<EditCategoryPicturePage> createState() => _EditCategoryPicturePageState();
 }
@@ -58,8 +58,13 @@ class _EditCategoryPicturePageState extends State<EditCategoryPicturePage> {
                   return const LoadingWidget(color: Colors.black,);
                 }
                 return GestureDetector(
-                  onTap: ()=> BlocProvider.of<CategoriesCubit>(context).editPictureOfCategory(categoryID: widget.categoryDocID, docID: widget.pictureDocID, categoryTitle: widget.categoryTitle),
-                  child: Container(
+                onTap: () => BlocProvider.of<CategoriesCubit>(context)
+                    .editPictureOfCategory(
+                  parentCatDocID: widget.parentCatDocID,
+                        childCatDocID: widget.categoryDocID,
+                        pictureDocID: widget.pictureDocID,
+                        categoryTitle: widget.categoryTitle),
+                child: Container(
                     width: double.infinity,
                     decoration: BoxDecoration(borderRadius: BorderRadius.circular(10),),
                     child: ClipRRect(
@@ -100,20 +105,32 @@ class _EditCategoryPicturePageState extends State<EditCategoryPicturePage> {
   }
 
   void onUpdateCodeClick()async{
-    debugPrint("Update tap");
     setState(() => isUpdating = true);
     String pictureCode = pictureCodeController.text.trim();
     try{
+
       await FirebaseFirestore.instance
           .collection(categoriesCollection)
+          .doc(widget.parentCatDocID)
+          .collection(categoriesCollection)
           .doc(widget.categoryDocID)
-          .collection(categoryPicturesCollection).doc(widget.pictureDocID).update({"pictureCode" : pictureCode});
-      Navigator.of(context).pop();
+          .collection(categoryPicturesCollection)
+          .doc(widget.pictureDocID)
+          .update({"pictureCode" : pictureCode});
+      _onPopup();
     }catch(e){
-      Utility.displaySuccessErrorSnackBar(context: context, title: "Updating Failed", successMessage: "Failed to update picture code", isError: true);
+      _displaySnackBar(title: 'Updating Failed', message: 'Failed to update picture code');
       debugPrint("Failed to update category picture code: ${e.toString()}");
     }
 
     setState(() => isUpdating = false);
+  }
+
+  void _onPopup(){
+    Navigator.of(context).pop();
+  }
+
+  void _displaySnackBar({required String title, required String message}){
+    Utility.displaySuccessErrorSnackBar(context: context, title: title, successMessage: message, isError: true);
   }
 }

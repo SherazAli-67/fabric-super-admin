@@ -1,5 +1,4 @@
 import 'dart:io';
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fabric_admin/src/model/redwood_category.dart';
 import 'package:file_picker/file_picker.dart';
@@ -33,14 +32,13 @@ class CategoriesCubit extends Cubit<CategoriesState>{
   Future<void> addNewCategory({required String categoryTitle, required String categoryCode, required File imageFile, String? parentCategoryDocID}) async {
     emit(UploadingImage());
     try{
-      /*final storageRef = FirebaseStorage.instance.ref().child('images/${DateTime.now().millisecondsSinceEpoch}.jpg');
-
+      final storageRef = FirebaseStorage.instance.ref().child('images/${DateTime.now().millisecondsSinceEpoch}.jpg');
       // Upload the image to Firebase Storage
       await storageRef.putFile(imageFile);
-
       // Get the download URL for the uploaded image
-      final downloadUrl = await storageRef.getDownloadURL();*/
-      const downloadUrl = 'https://images.unsplash.com/photo-1617596225496-1d9da33a144b?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTB8fEN1cnRhaW5zfGVufDB8fDB8fHww';
+      final downloadUrl = await storageRef.getDownloadURL();
+
+      // const downloadUrl = 'https://images.unsplash.com/photo-1549648183-6f3ef2c6d21e?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8NDB8fEN1cnRhaW5zfGVufDB8fDB8fHww';
       final categoriesRef = FirebaseFirestore.instance.collection(categoriesCollection);
       String createdAt = DateTime.now().toString();
       String docID = DateTime.now().millisecondsSinceEpoch.toString();
@@ -133,7 +131,7 @@ class CategoriesCubit extends Cubit<CategoriesState>{
   }
 
 
-  Future<void> uploadingCategoryPictures({required String categoryDocID, required String categoryTitle}) async {
+  Future<void> uploadingCategoryPictures({required String parentCatDocID, required String categoryDocID, required String categoryTitle}) async {
     try{
 
       FilePickerResult? result = await FilePicker.platform.pickFiles(
@@ -144,6 +142,11 @@ class CategoriesCubit extends Cubit<CategoriesState>{
         emit(UploadingCategoryPictures());
         List<File> files = result.paths.map((path) => File(path!)).toList();
         List<CategoryPictures> pictures = [];
+      /*  List<String> urls = [
+          'https://plus.unsplash.com/premium_photo-1674567529920-1c424893626b?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8NDF8fEN1cnRhaW5zfGVufDB8fDB8fHww',
+          'https://images.unsplash.com/photo-1488745216254-5a9c136b05ff?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8NTV8fEN1cnRhaW5zfGVufDB8fDB8fHww',
+          'https://images.unsplash.com/photo-1628428988888-8a8e1c47ca9e?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8NzF8fEN1cnRhaW5zfGVufDB8fDB8fHww'
+        ];*/
         // Upload the image to Firebase Storage
         for (var file in files) {
           DateTime createAt = DateTime.now();
@@ -152,7 +155,10 @@ class CategoriesCubit extends Cubit<CategoriesState>{
           final downloadUrl = await storageRef.getDownloadURL();
           pictures.add(CategoryPictures(imageUrl: downloadUrl, createdAt: createAt.toString()));
         }
-        final categoriesRef = FirebaseFirestore.instance.collection(categoriesCollection);
+        final categoriesRef = FirebaseFirestore.instance
+            .collection(categoriesCollection)
+            .doc(parentCatDocID)
+            .collection(categoriesCollection);
         for (var element in pictures) {
           categoriesRef.doc(categoryDocID).collection(categoryPicturesCollection).add(element.toMap());
         }
@@ -179,16 +185,18 @@ class CategoriesCubit extends Cubit<CategoriesState>{
     emit(CategoriesInitialState());
   }
 
-  void deleteCategoryPicture({required String categoryID, required docID})async{
+  void deleteChildCategoryPicture({required String parentCatDocID, required String childCatDocID, required pictureDocID})async{
     await FirebaseFirestore.instance
         .collection(categoriesCollection)
-        .doc(categoryID)
+        .doc(parentCatDocID)
+        .collection(categoriesCollection)
+        .doc(childCatDocID)
         .collection(categoryPicturesCollection)
-        .doc(docID)
+        .doc(pictureDocID)
         .delete();
   }
 
-  void editPictureOfCategory({required String categoryID, required docID, required String categoryTitle})async{
+  void editPictureOfCategory({required String parentCatDocID, required String childCatDocID, required pictureDocID, required String categoryTitle})async{
     ImagePicker imagePicker = ImagePicker();
 
     XFile? selectedImage = await imagePicker.pickImage(source: ImageSource.gallery);
@@ -204,23 +212,26 @@ class CategoriesCubit extends Cubit<CategoriesState>{
         // String createdAt = DateTime.now().toString();
         await FirebaseFirestore.instance
             .collection(categoriesCollection)
-            .doc(categoryID)
+            .doc(parentCatDocID)
+            .collection(categoriesCollection)
+            .doc(childCatDocID)
             .collection(categoryPicturesCollection)
-            .doc(docID).update({"image" : downloadUrl});
+            .doc(pictureDocID).update({"image" : downloadUrl});
         emit(UpdatedCategoryPicture());
       }catch(e){
         emit(UpdatingCategoryPictureFailed(errorMessage: e.toString()));
       }
-
     }
   }
 
-  void disablePicture({required String categoryID, required docID, required bool setDisable, required BuildContext context, showSnackBar = true})async{
+  void disablePicture({required String parentCatDocID, required String childCategoryDocID, required pictureDocID, required bool setDisable, required BuildContext context, showSnackBar = true})async{
     await FirebaseFirestore.instance
         .collection(categoriesCollection)
-        .doc(categoryID)
+        .doc(parentCatDocID)
+        .collection(categoriesCollection)
+        .doc(childCategoryDocID)
         .collection(categoryPicturesCollection)
-        .doc(docID)
+        .doc(pictureDocID)
         .update({'isDisabled' : setDisable});
     if(showSnackBar){
       if(setDisable){
@@ -235,7 +246,10 @@ class CategoriesCubit extends Cubit<CategoriesState>{
     emit(DeletingCategory());
     await FirebaseFirestore.instance
         .collection(categoriesCollection)
-        .doc(parentCatID).collection(categoriesCollection).doc(categoryID).delete();
+        .doc(parentCatID)
+        .collection(categoriesCollection)
+        .doc(categoryID)
+        .delete();
     emit(CategoryDeleted());
   }
 }

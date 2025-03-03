@@ -171,6 +171,8 @@ class _SubCategoriesPicturesPageState extends State<SubCategoriesPicturesPage> {
                 return StreamBuilder(
                     stream: FirebaseFirestore.instance
                         .collection(categoriesCollection)
+                        .doc(widget.parentCategoryDocID)
+                        .collection(categoriesCollection)
                         .doc(widget.childCategoryDocID)
                         .collection(subCategoriesCollection)
                         .doc(widget.subCategory.docID)

@@ -92,7 +92,14 @@ class _CreateSubCategoryState extends State<CreateSubCategory> {
                     margin: const EdgeInsets.symmetric(horizontal: 40),
                     height: 60,
                     width: double.infinity,
-                    child: PrimaryBtn(btnText: widget.comingForUpdate ?  "Update Sub-Category" : "Create Sub-Category", onTap: widget.comingForUpdate ? onUpdateBtnClick : onCreateBtnClick, isLoading: state is CreatingSubCategory || state is SubCategoryUpdating,))
+                    child: PrimaryBtn(
+                      btnText: widget.comingForUpdate
+                          ? "Update Sub-Category"
+                          : "Create Sub-Category",
+                      onTap: widget.comingForUpdate
+                          ? onUpdateBtnClick
+                          : onCreateBtnClick,
+                      isLoading: state is CreatingSubCategory || state is SubCategoryUpdating,))
                 // const Spacer(),
               ],
             );
@@ -130,11 +137,10 @@ class _CreateSubCategoryState extends State<CreateSubCategory> {
     //Call API to create sub-category
     String createdAt = DateTime.now().toString();
     String docID = DateTime.now().millisecondsSinceEpoch.toString();
-    SubCategoryModel subCategory = SubCategoryModel(
-        title: subCategoryTitle, code: subCategoryCode, createdAt: createdAt, docID: docID);
+    SubCategoryModel subCategory = SubCategoryModel(title: subCategoryTitle, code: subCategoryCode, createdAt: createdAt, docID: docID);
     BlocProvider.of<SubCategoriesCubit>(context).onCreateNewSubCategory(
       parentCategoryDocID: widget.parentCategoryDocID,
-        childCategoryDocID: widget.parentCategoryDocID,
+        childCategoryDocID: widget.childCategoryDocID,
         subCategory: subCategory);
   }
 
@@ -152,6 +158,6 @@ class _CreateSubCategoryState extends State<CreateSubCategory> {
         subCategoryDocID: widget.subCategoryDocID!,
         updatedCategoryTitle: subCategoryTitle,
         updatedCategoryCode: subCategoryCode,
-        childCatDocID: widget.parentCategoryDocID);
+        childCatDocID: widget.childCategoryDocID);
   }
 }
