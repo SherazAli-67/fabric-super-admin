@@ -164,9 +164,11 @@ class SubCategoriesCubit extends Cubit<SubCategoriesState>{
         List<CategoryPictures> pictures = [];
 
         /*List<String> urls = [
-          'https://images.unsplash.com/photo-1599280611965-bef72efc48fb?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8M3x8Q3VydGFpbnN8ZW58MHx8MHx8fDA%3D',
-          'https://images.unsplash.com/photo-1617597190828-1bf579d485ee?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8NHx8Q3VydGFpbnN8ZW58MHx8MHx8fDA%3D',
-          'https://images.unsplash.com/photo-1628428988931-14bc33099075?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8OHx8Q3VydGFpbnN8ZW58MHx8MHx8fDA%3D'
+          'https://images.unsplash.com/photo-1588999385528-cdeb62d17772?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MjB8fFdpbmRvd3MlMjBjdXJ0YWlufGVufDB8fDB8fHww',
+          'https://images.unsplash.com/photo-1631783835620-015f3e3e9609?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTJ8fFdpbmRvd3MlMjBjdXJ0YWlufGVufDB8fDB8fHww',
+          'https://images.unsplash.com/photo-1577926866949-c1ed2147d862?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTB8fFdpbmRvd3MlMjBjdXJ0YWlufGVufDB8fDB8fHww',
+          'https://images.unsplash.com/photo-1539011795863-ad81f851fd47?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8N3x8V2luZG93cyUyMGN1cnRhaW58ZW58MHx8MHx8fDA%3D',
+          'https://images.unsplash.com/photo-1660226817472-2c73d49c6dd3?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8V2luZG93cyUyMGN1cnRhaW58ZW58MHx8MHx8fDA%3D'
         ];*/
         // Upload the image to Firebase Storage
         for (var file in files) {

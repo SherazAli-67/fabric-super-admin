@@ -111,7 +111,7 @@ class _SubCategoriesPicturesPageState extends State<SubCategoriesPicturesPage> {
                             decoration: BoxDecoration(borderRadius: BorderRadius.circular(10),),
                             child: ClipRRect(
                                 borderRadius: BorderRadius.circular(10),
-                                child: CachedImage(imageUrl: state.imageUrl, isSelected: true,)),
+                                child: CachedImage(imageUrl: state.imageUrl, isSelected: true, boxFit: BoxFit.cover,)),
                           )),
                           const SizedBox(height: 20,),
                           // const Spacer(),
@@ -220,6 +220,7 @@ class _SubCategoriesPicturesPageState extends State<SubCategoriesPicturesPage> {
                                                 BorderRadius.circular(10),
                                                 child: CachedImage(
                                                   imageUrl:picture.imageUrl,
+                                                  boxFit: BoxFit.cover,
                                                 ))),
                                       ),
                                       const SizedBox(

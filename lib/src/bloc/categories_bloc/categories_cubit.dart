@@ -68,7 +68,7 @@ class CategoriesCubit extends Cubit<CategoriesState>{
 
   Future<void> updateParentCategory({required CategoryModel category, required bool isImageUpdated,}) async {
     try{
-      /*if(isImageUpdated){
+      if(isImageUpdated){
         emit(CategoryUpdating());
         debugPrint("Image is updated: $isImageUpdated, and docID: ${category.categoryID}");
         final storageRef = FirebaseStorage.instance.ref().child('images/${DateTime.now().millisecondsSinceEpoch}.jpg');
@@ -77,7 +77,7 @@ class CategoriesCubit extends Cubit<CategoriesState>{
         // Get the download URL for the uploaded image
         String url = await storageRef.getDownloadURL();
         category.imageUrl = url;
-      }*/
+      }
 
       await FirebaseFirestore.instance
           .collection(categoriesCollection)

@@ -73,7 +73,7 @@ class _HomeState extends State<Home> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text("Fabric Studio Categories",
-                      style: mediumTextStyle.copyWith(fontSize: 24),),
+                      style: mediumTextStyle.copyWith(fontSize: 24, fontWeight: FontWeight.w500),),
                     StreamBuilder(
                       stream: UserService.getUserRequestsList,
                       builder: (ctx, snapshot) {
@@ -127,6 +127,7 @@ class _HomeState extends State<Home> {
                     // SvgPicture.asset(userRequests)
                   ],
                 ),
+                const SizedBox(height: 8,),
                 StreamBuilder(stream: CategoriesService.getParentCategories(),
                     builder: (ctx, snapshot) {
                       if (snapshot.hasData && snapshot.data != null) {

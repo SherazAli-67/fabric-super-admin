@@ -263,6 +263,7 @@ class _EditChildCategoryState extends State<EditChildCategory> {
                                                   BorderRadius.circular(10),
                                               child: CachedImage(
                                                 imageUrl:picture.imageUrl,
+                                                boxFit: BoxFit.cover           ,
                                               ))),
                                     ),
                                     const SizedBox(
