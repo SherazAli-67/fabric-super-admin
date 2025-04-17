@@ -57,7 +57,7 @@ class _HomeState extends State<Home> {
                             IconButton(onPressed: () =>
                                 Navigator.of(context).push(MaterialPageRoute(
                                     builder: (ctx) => const ProfilePage())),
-                                icon: SvgPicture.asset(icUser))
+                                icon: SvgPicture.asset(icUser, ))
                           ],
                         ),
                         const SizedBox(height: 20,),
@@ -114,7 +114,7 @@ class _HomeState extends State<Home> {
                                       color: Colors.white, width: 2),
                                   elevation: 0,
                                 ),
-                                child: SvgPicture.asset(userRequests)),
+                                child: SvgPicture.asset(userRequests, height: 35,)),
                           );
                         }
                         return Text(
@@ -133,7 +133,8 @@ class _HomeState extends State<Home> {
                       if (snapshot.hasData && snapshot.data != null) {
                         List<CategoryModel> categories = snapshot.requireData;
                         categories.sort((a, b) => a.createdAt.compareTo(b.createdAt));
-                        return SizedBox(
+                        return categories.isNotEmpty 
+                            ? SizedBox(
                           height: size.height * 0.6,
                           child: ListView.builder(
                               scrollDirection: Axis.horizontal,
@@ -214,7 +215,9 @@ class _HomeState extends State<Home> {
                                   ),
                                 );
                               }),
-                        );
+                        ) 
+                            : const Expanded(child: Center(child: Text("No Categories Available", style: headingTextStyle,),))
+                        ;
                       }
                       return const Padding(
                         padding: EdgeInsets.all(45.0),
