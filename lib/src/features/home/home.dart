@@ -1,16 +1,17 @@
-import 'package:fabric_admin/src/features/parent_categories/child_category/child_category_page.dart';
-import 'package:fabric_admin/src/features/parent_categories/create_new_parent_category.dart';
-import 'package:fabric_admin/src/features/users_request_page.dart';
-import 'package:fabric_admin/src/model/redwood_category.dart';
-import 'package:fabric_admin/src/services/categories_service.dart';
-import 'package:fabric_admin/src/services/user_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:badges/badges.dart' as badges;
+import 'package:super_admin/src/features/admin_request_page.dart';
 import '../../constants/app_icons_path.dart';
 import '../../constants/styles_colors.dart';
+import '../../model/redwood_category.dart';
 import '../../model/user_request.dart';
+import '../../services/categories_service.dart';
+import '../../services/user_service.dart';
+import '../parent_categories/child_category/child_category_page.dart';
+import '../parent_categories/create_new_parent_category.dart';
 import '../profile_page.dart';
+import '../users_request_page.dart';
 import '../widgets/cached_image.dart';
 import '../widgets/loading_widget.dart';
 
@@ -74,7 +75,63 @@ class _HomeState extends State<Home> {
                   children: [
                     Text("Fabric Studio Categories",
                       style: mediumTextStyle.copyWith(fontSize: 24, fontWeight: FontWeight.w500),),
-                    StreamBuilder(
+
+                   PopupMenuButton(
+                     elevation: 1,
+                     color: Colors.white,
+                     position: PopupMenuPosition.under,
+                     icon: const Icon(Icons.more_vert_rounded),
+                       onSelected: (val){
+                         if(val == 1){
+                           Navigator.of(context).push(
+                               MaterialPageRoute(
+                                   builder: (ctx) =>
+                                   const UsersRequestPage()));
+                         }else{
+                           Navigator.of(context).push(
+                               MaterialPageRoute(
+                                   builder: (ctx) =>
+                                   const AdminRequestsPage()));
+                         }
+                       },
+                       itemBuilder: (ctx){
+                     return [
+                       PopupMenuItem(
+                           value: 1,
+                           child: Row(
+                             spacing: 20,
+                         children: [
+                           const Text("Users requests", style: mediumTextStyle,),
+                           StreamBuilder(stream: UserService.getUserRequestsList, builder: (ctx, snapshot){
+
+                             if(snapshot.hasData && snapshot.requireData.isNotEmpty){
+                               return Text('${snapshot.requireData.length}', style: mediumTextStyle,);
+                             }
+
+                             return const SizedBox();
+                           })
+                         ],
+                       )),
+
+                       PopupMenuItem(
+                           value: 2,
+                           child: Row(
+                             spacing: 20,
+                         children: [
+                           const Text("Admin requests", style: mediumTextStyle,),
+                           StreamBuilder(stream: UserService.getUserRequestsList, builder: (ctx, snapshot){
+
+                             if(snapshot.hasData && snapshot.requireData.isNotEmpty){
+                               return Text('${snapshot.requireData.length}', style: mediumTextStyle,);
+                             }
+
+                             return const SizedBox();
+                           })
+                         ],
+                       ))
+                     ];
+                   })
+                   /* StreamBuilder(
                       stream: UserService.getUserRequestsList,
                       builder: (ctx, snapshot) {
                         if (snapshot.hasData) {
@@ -123,7 +180,7 @@ class _HomeState extends State<Home> {
                               fontSize: 12, color: Colors.white),
                         );
                       },
-                    ),
+                    ),*/
                     // SvgPicture.asset(userRequests)
                   ],
                 ),

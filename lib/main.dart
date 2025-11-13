@@ -1,10 +1,10 @@
-import 'package:fabric_admin/src/bloc/authentication_bloc/authentication_bloc.dart';
-import 'package:fabric_admin/src/features/authentication/login_page.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'src/bloc/authentication_bloc/authentication_bloc.dart';
 import 'src/bloc/categories_bloc/categories_cubit.dart';
 import 'src/bloc/sub_categories_bloc/sub_categories_cubit.dart';
+import 'src/features/authentication/login_page.dart';
 import 'src/features/request_pendinng_approval.dart';
 import 'src/global.dart';
 
@@ -38,7 +38,8 @@ class MyApp extends StatelessWidget {
           ),
           home: FirebaseAuth.instance.currentUser == null
               ? const LoginUI()
-              : const RequestPendingApprovalPage()),
+              : const RequestPendingApprovalPage(),)
+
     );
   }
 }

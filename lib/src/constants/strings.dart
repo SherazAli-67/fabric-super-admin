@@ -1,6 +1,8 @@
-const appTitle ='Fabric Admin';
+const appTitle ='Super Admin';
+const superAdminCollection ='superAdmin';
 const adminCollection ='admin';
 const codeRequestCollection = 'users';
+
 const categoriesCollection = 'categories';
 const subCategoriesCollection ='sub_categories';
 const docIDKey = 'docID';

@@ -1,4 +1,4 @@
-import 'package:fabric_admin/src/constants/app_icons_path.dart';
+import '../constants/app_icons_path.dart';
 
 class CategoryModel {
   String imageUrl;

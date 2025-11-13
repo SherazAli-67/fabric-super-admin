@@ -1,11 +1,11 @@
-import 'package:fabric_admin/src/features/parent_categories/child_category/edit_child_category.dart';
-import 'package:fabric_admin/src/model/redwood_category.dart';
-import 'package:fabric_admin/src/services/categories_service.dart';
 import 'package:flutter/material.dart';
 import '../../../constants/styles_colors.dart';
+import '../../../model/redwood_category.dart';
+import '../../../services/categories_service.dart';
 import '../../widgets/cached_image.dart';
 import '../../widgets/loading_widget.dart';
 import '../create_new_category.dart';
+import 'edit_child_category.dart';
 
 class ChildCategoryPage extends StatelessWidget{
   final CategoryModel parentCategory;

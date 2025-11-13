@@ -51,7 +51,7 @@ class _RequestPendingApprovalPageState extends State<RequestPendingApprovalPage>
               : showUserStatus
               ? StreamBuilder(
                   stream: FirebaseFirestore.instance
-                      .collection(adminCollection)
+                      .collection(superAdminCollection)
                       .doc(FirebaseAuth.instance.currentUser!.uid)
                       .snapshots(),
                   builder: (ctx, snapshot) {
@@ -140,7 +140,11 @@ class _RequestPendingApprovalPageState extends State<RequestPendingApprovalPage>
   void checkForApproval() async{
     setState(()=> verifyingUserInfo = true);
     try{
-      await FirebaseFirestore.instance.collection(adminCollection).doc(FirebaseAuth.instance.currentUser!.uid).get().then((value) {
+      await FirebaseFirestore.instance
+          .collection(superAdminCollection)
+          .doc(FirebaseAuth.instance.currentUser!.uid)
+          .get()
+          .then((value) {
         verifyingUserInfo = false;
         if(value.exists){
           UserRequest request = UserRequest.fromMap(value.data()!);

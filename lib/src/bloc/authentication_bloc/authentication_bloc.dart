@@ -24,7 +24,10 @@ class AuthCubit extends Cubit<AuthenticationState> {
       UserCredential userCredential = await _firebaseAuth.signInWithEmailAndPassword(email: email, password: password);
       if(userCredential.user != null){
         String userID = userCredential.user!.uid;
-        DocumentSnapshot documentSnapshot = await FirebaseFirestore.instance.collection(adminCollection).doc(userID).get();
+        DocumentSnapshot documentSnapshot = await FirebaseFirestore.instance
+            .collection(superAdminCollection)
+            .doc(userID)
+            .get();
         if (documentSnapshot.exists) {
           UserRequest userRequest = UserRequest.fromMap(documentSnapshot.data() as Map<String, dynamic>);
           emit(SignedIn(userRequest: userRequest));
@@ -52,7 +55,8 @@ class AuthCubit extends Cubit<AuthenticationState> {
     emit(SigningIn());
     String errorMessage = '';
     try{
-      UserCredential userCredential = await _firebaseAuth.createUserWithEmailAndPassword(email: email, password: password);
+      UserCredential userCredential = await _firebaseAuth
+          .createUserWithEmailAndPassword(email: email, password: password);
       UserRequest userRequest = UserRequest(
           dateTime: DateTime.now().toString(),
           requestedByUserName: name,
@@ -60,7 +64,10 @@ class AuthCubit extends Cubit<AuthenticationState> {
           isApproved: false,
           isRejected: false);
 
-      await FirebaseFirestore.instance.collection(adminCollection).doc(userCredential.user!.uid).set(userRequest.toMap());
+      await FirebaseFirestore.instance
+          .collection(superAdminCollection)
+          .doc(userCredential.user!.uid)
+          .set(userRequest.toMap());
       debugPrint("AdminID: ${FirebaseAuth.instance.currentUser}");
       emit(SignedUp());
     }catch(e){

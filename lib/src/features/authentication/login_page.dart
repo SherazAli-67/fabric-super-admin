@@ -23,7 +23,7 @@ class _LoginUIState extends State<LoginUI> {
   late TextEditingController emailController;
   late TextEditingController passwordController;
 
-  bool isSignup = false;
+  // bool isSignup = false;
   String signupText = "Login";
   @override
   void initState() {
@@ -59,21 +59,12 @@ class _LoginUIState extends State<LoginUI> {
                  child: Column(
                    mainAxisAlignment: MainAxisAlignment.center,
                    children: [
+                     Text("Fabric Super Admin", style: headingTextStyle.copyWith(fontSize: 32),),
+                     const SizedBox(height: 100,),
                      Text(signupText, style: headingTextStyle,),
                      const SizedBox(height: 20,),
                      Padding(padding: const EdgeInsets.symmetric(horizontal: 40), child: Column(
                        children: [
-                         if(isSignup)
-                           AnimatedOpacity(
-                             opacity: isSignup ?  1 : 0,
-                             duration: const Duration(milliseconds: 300),
-                             child: Column(
-                               children: [
-                                 AppTextField(controller: nameController, hintText: "Name"),
-                                 const SizedBox(height: 15,),
-                               ],
-                             ),
-                           ),
                          AppTextField(controller: emailController, hintText: "Email"),
                          const SizedBox(height: 15,),
                          AppTextField(controller: passwordController, hintText: "Password", isPassword: true,),
@@ -85,26 +76,16 @@ class _LoginUIState extends State<LoginUI> {
                                child: SizedBox(
                                    height: 60,
                                    width: double.infinity,
-                                   child: PrimaryBtn(btnText: isSignup ? "Sign up" : "Login", onTap: (){
-                                     String name = nameController.text.trim();
+                                   child: PrimaryBtn(btnText:  "Login", onTap: (){
                                      String email = emailController.text.trim();
                                      String password = passwordController.text.trim();
-                                     if(isSignup){
-                                       if(email.isEmpty || password.isEmpty || name.isEmpty){
-                                         Utility.displaySuccessErrorSnackBar(context: context, title: "Please Fill in All Fields", successMessage: "Name, Email and Password fields are required for signup. Please provide complete information to proceed.", isError: true);
-                                         return;
-                                       }
-                 
-                                       BlocProvider.of<AuthCubit>(context).signUpWithEmailPassword(name: name, email: email, password: password,);
-                                     }else{
-                                       if(email.isEmpty || password.isEmpty ){
-                                         Utility.displaySuccessErrorSnackBar(context: context, title: "Please Fill in both Fields", successMessage: "Both Email and Password fields are required for login. Please provide complete information to proceed.", isError: true);
-                                         return;
-                                       }
-                                       BlocProvider.of<AuthCubit>(context).signInWithEmailPassword(email, password,);
-                 
+                                     if(email.isEmpty || password.isEmpty ){
+                                       Utility.displaySuccessErrorSnackBar(context: context, title: "Please Fill in both Fields", successMessage: "Both Email and Password fields are required for login. Please provide complete information to proceed.", isError: true);
+                                       return;
                                      }
-                 
+                                     BlocProvider.of<AuthCubit>(context).signInWithEmailPassword(email, password,);
+
+
                                    }, isLoading: state is SigningIn,)),
                              );
                            },
@@ -129,15 +110,7 @@ class _LoginUIState extends State<LoginUI> {
                            },
                          ),
                          const SizedBox(height: 20,),
-                         GestureDetector(
-                           onTap: ()=> setState(()=> isSignup = !isSignup),
-                           child: RichText(text: TextSpan(
-                             children: [
-                               TextSpan(text: isSignup ? "Already have an account? " : "Don't have account? ", style: mediumTextStyle.copyWith(color: Colors.black, fontFamily: 'Roboto')),
-                               TextSpan(text: isSignup ? "Login" : "Signup" , style: mediumTextStyle.copyWith(color: Colors.black, fontWeight: FontWeight.w600, fontFamily: 'Roboto')),
-                             ]
-                           )),
-                         )
+
                        ],
                         ),
                       ),

@@ -1,9 +1,9 @@
-import 'package:fabric_admin/src/services/categories_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../bloc/sub_categories_bloc/sub_categories_cubit.dart';
 import '../../../constants/strings.dart';
 import '../../../model/sub_category_model.dart';
+import '../../../services/categories_service.dart';
 import '../../../utils/utility.dart';
 import '../../widgets/app_textfield.dart';
 import '../../widgets/cached_image.dart';

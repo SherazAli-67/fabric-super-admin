@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'package:fabric_admin/src/model/redwood_category.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -7,6 +6,7 @@ import '../../bloc/categories_bloc/categories_cubit.dart';
 import '../../constants/app_icons_path.dart';
 import '../../constants/strings.dart';
 import '../../constants/styles_colors.dart';
+import '../../model/redwood_category.dart';
 import '../../utils/utility.dart';
 import '../widgets/app_textfield.dart';
 import '../widgets/loading_widget.dart';

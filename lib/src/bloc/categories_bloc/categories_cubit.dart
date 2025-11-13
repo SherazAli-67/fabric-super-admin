@@ -1,6 +1,5 @@
 import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:fabric_admin/src/model/redwood_category.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/cupertino.dart';
@@ -12,6 +11,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../constants/strings.dart';
 import '../../model/category_pictures.dart';
+import '../../model/redwood_category.dart';
 import '../../utils/utility.dart';
 part 'categories_state.dart';
 class CategoriesCubit extends Cubit<CategoriesState>{

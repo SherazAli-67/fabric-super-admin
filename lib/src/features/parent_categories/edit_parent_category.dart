@@ -1,12 +1,12 @@
 import 'dart:io';
-import 'package:fabric_admin/src/features/widgets/cached_image.dart';
-import 'package:fabric_admin/src/model/redwood_category.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../bloc/categories_bloc/categories_cubit.dart';
 import '../../constants/strings.dart';
+import '../../model/redwood_category.dart';
 import '../../utils/utility.dart';
 import '../widgets/app_textfield.dart';
+import '../widgets/cached_image.dart';
 import '../widgets/loading_widget.dart';
 import '../widgets/primary_btn.dart';
 
